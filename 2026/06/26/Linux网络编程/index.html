@@ -7,15 +7,15 @@
 <meta name="theme-color" content="#f7f3e9" data-flatpaper-theme-color>
 
 <title>Linux网络编程 | zhootoo</title>
-<meta name="description" content="网络编程套接字socket跨主机传输需要注意的问题 字节序问题假设要存储的数字为：0x12345678 1- 大端存储：低地址存放高位字节，高地址存放低位字节 0x12345678 地址由小到大–&gt;2- 小端存储：低地址存放低位字节，高地址存放高位字节 0x78563412 地址由小到大–&gt;现在的解决方法是：区分主机字节序和网络字节序1- 主机字...">
+<meta name="description" content="网络编程套接字socket跨主机传输需要注意的问题 字节序问题假设要存储的数字为：0x12345678现在的PC大多采用小端字节序作为本地字节序，因此小端字节序又被称为主机字节序。1- 大端存储：低地址存放高位字节，高地址存放低位字节 0x12345678 地址由小到大–&gt;2- 小端存储：低地址存放低位字节，高地址存放高位字节 0x78563412 地...">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Linux网络编程 | zhootoo">
 <meta property="og:url" content="https://zhootoo.github.io/2026/06/26/Linux%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/">
 <meta property="og:site_name" content="zhootoo">
-<meta property="og:description" content="网络编程套接字socket跨主机传输需要注意的问题 字节序问题假设要存储的数字为：0x12345678 1- 大端存储：低地址存放高位字节，高地址存放低位字节 0x12345678 地址由小到大–&gt;2- 小端存储：低地址存放低位字节，高地址存放高位字节 0x78563412 地址由小到大–&gt;现在的解决方法是：区分主机字节序和网络字节序1- 主机字...">
+<meta property="og:description" content="网络编程套接字socket跨主机传输需要注意的问题 字节序问题假设要存储的数字为：0x12345678现在的PC大多采用小端字节序作为本地字节序，因此小端字节序又被称为主机字节序。1- 大端存储：低地址存放高位字节，高地址存放低位字节 0x12345678 地址由小到大–&gt;2- 小端存储：低地址存放低位字节，高地址存放高位字节 0x78563412 地...">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-06-26T11:46:36.000Z">
-<meta property="article:modified_time" content="2026-11-05T08:17:23.162Z">
+<meta property="article:modified_time" content="2026-11-27T08:39:24.458Z">
 <meta property="article:author" content="zhootoo">
 <meta property="article:tag" content="Linux">
 <meta property="article:tag" content="socket">
@@ -25,7 +25,7 @@
 
 <link rel="icon" href="/images/favicon.png" type="image/png">
 
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Linux网络编程","name":"Linux网络编程 | zhootoo","description":"网络编程套接字socket跨主机传输需要注意的问题 字节序问题假设要存储的数字为：0x12345678 1- 大端存储：低地址存放高位字节，高地址存放低位字节 0x12345678 地址由小到大–&gt;2- 小端存储：低地址存放低位字节，高地址存放高位字节 0x78563412 地址由小到大–&gt;现在的解决方法是：区分主机字节序和网络字节序1- 主机字...","url":"https://zhootoo.github.io/2026/06/26/Linux%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"zhootoo","url":"https://zhootoo.github.io/"},"mainEntityOfPage":"https://zhootoo.github.io/2026/06/26/Linux%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/","datePublished":"2026-06-26T11:46:36.000Z","dateModified":"2026-11-05T08:17:23.162Z","author":{"@type":"Person","name":"zhootoo"},"publisher":{"@type":"Organization","name":"zhootoo"},"keywords":"Linux, 网络编程, socket"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Linux网络编程","name":"Linux网络编程 | zhootoo","description":"网络编程套接字socket跨主机传输需要注意的问题 字节序问题假设要存储的数字为：0x12345678现在的PC大多采用小端字节序作为本地字节序，因此小端字节序又被称为主机字节序。1- 大端存储：低地址存放高位字节，高地址存放低位字节 0x12345678 地址由小到大–&gt;2- 小端存储：低地址存放低位字节，高地址存放高位字节 0x78563412 地...","url":"https://zhootoo.github.io/2026/06/26/Linux%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"zhootoo","url":"https://zhootoo.github.io/"},"mainEntityOfPage":"https://zhootoo.github.io/2026/06/26/Linux%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/","datePublished":"2026-06-26T11:46:36.000Z","dateModified":"2026-11-27T08:39:24.458Z","author":{"@type":"Person","name":"zhootoo"},"publisher":{"@type":"Organization","name":"zhootoo"},"keywords":"Linux, 网络编程, socket"}</script>
 
 <script>
   (function () {
@@ -495,8 +495,7 @@
 
   <div class="article-content">
     <h2 id="网络编程套接字socket"><a href="#网络编程套接字socket" class="headerlink" title="网络编程套接字socket"></a>网络编程套接字socket</h2><p>跨主机传输需要注意的问题</p>
-<h3 id="字节序问题"><a href="#字节序问题" class="headerlink" title="字节序问题"></a>字节序问题</h3><p>假设要存储的数字为：0x12345678</p>
-<p>1- 大端存储：低地址存放高位字节，高地址存放低位字节<br>    0x12345678<br>    地址由小到大–&gt;<br>2- 小端存储：低地址存放低位字节，高地址存放高位字节<br>    0x78563412<br>    地址由小到大–&gt;<br>现在的解决方法是：区分主机字节序和网络字节序<br>1- 主机字节序：host<br>2- 网络字节序：network<br>_to__函数：<br>当数据从主机字节序转换为网络字节序时，需要调用htons()函数<br>当数据从网络字节序转换为主机字节序时，需要调用ntohs()函数<br>htons 是将2字节数据转换为网络字节序<br>htonl 是将4字节据转换为网络字节序<br>ntohs 是将2字节数据转换为主机字节序<br>ntohl 是将4字节数据转换为主机字节序</p>
+<h3 id="字节序问题"><a href="#字节序问题" class="headerlink" title="字节序问题"></a>字节序问题</h3><p>假设要存储的数字为：0x12345678<br>现在的PC大多采用小端字节序作为本地字节序，因此小端字节序又被称为主机字节序。<br>1- 大端存储：低地址存放高位字节，高地址存放低位字节<br>    0x12345678<br>    地址由小到大–&gt;<br>2- 小端存储：低地址存放低位字节，高地址存放高位字节<br>    0x78563412<br>    地址由小到大–&gt;<br>现在的解决方法是：区分主机字节序和网络字节序<br>1- 主机字节序：host<br>2- 网络字节序：network<br>_to__函数：<br>当数据从主机字节序转换为网络字节序时，需要调用htons()函数<br>当数据从网络字节序转换为主机字节序时，需要调用ntohs()函数<br>htons 是将2字节数据转换为网络字节序<br>htonl 是将4字节据转换为网络字节序<br>ntohs 是将2字节数据转换为主机字节序<br>ntohl 是将4字节数据转换为主机字节序</p>
 <h3 id="对齐问题"><a href="#对齐问题" class="headerlink" title="对齐问题"></a>对齐问题</h3><p>比如：<br>struct<br>{<br>    int i;<br>    float f;<br>    char ch1;<br>    char ch2;<br>}<br>编译器默认会进行对齐，<br>0-3:  int i<br>4-7:  float f<br>8:    char ch<br>9:    char ch1<br>10-11: padding（2字节，凑成4的倍数），所以总和是12字节。<br>不同机器上对齐方式可能有区别，相同的结构体在不同机器上大小可能不一样，解析规则不太一样。所以在网络传输上，解决方法是不对齐。</p>
 <h3 id="类型长度问题"><a href="#类型长度问题" class="headerlink" title="类型长度问题"></a>类型长度问题</h3><p>相同的类型在不同的机器上，长度可能不一样。<br>比如：int 在32位机器上是4字节，在16位机器上是2字节。<br>解决方案：int32_t, uint_32_t, int16_t, uint16_t, int8_t, uint8_t<br>这几个类型都是固定长度的，在不同的机器上长度是固定的。</p>
 <h2 id="SOCKET是什么"><a href="#SOCKET是什么" class="headerlink" title="SOCKET是什么"></a>SOCKET是什么</h2><p>介绍一下Linux 上socket的概念<br>int socket(int domain, int type, int protocol)<br>domain:<br>介绍几种不同的domain类型<br>AF_UNIX: 本地通信<br>AF_LOCAL:<br>AF_INET:Ipv4<br>AF_INET6:Ipv6</p>
