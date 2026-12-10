@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 172" width="560" height="172" font-family="system-ui, 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#13877f"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="560" height="172" rx="10" fill="#f4f8fb"/>
+  <g fill="#ffffff" stroke="#92b9c8" stroke-width="1.4">
+    <rect x="14" y="57" width="115" height="54" rx="7"/>
+    <rect x="160" y="57" width="105" height="54" rx="7"/>
+    <rect x="320" y="10" width="225" height="52" rx="7"/>
+    <rect x="320" y="106" width="225" height="52" rx="7"/>
+  </g>
+  <g fill="#233044" text-anchor="middle">
+    <text x="71" y="89" font-size="12.5">meeting.mp4</text>
+    <text x="212" y="89" font-size="12.5">Demuxer</text>
+    <text x="432" y="33" font-size="12.5">视频 AVPacket</text>
+    <text x="432" y="51" font-size="11" fill="#4a5c70">H.264 压缩数据</text>
+    <text x="432" y="129" font-size="12.5">音频 AVPacket</text>
+    <text x="432" y="147" font-size="11" fill="#4a5c70">AAC 压缩数据</text>
+  </g>
+  <g stroke="#13877f" stroke-width="1.8" marker-end="url(#ar)" fill="none">
+    <line x1="132" y1="84" x2="156" y2="84"/>
+    <path d="M268,84 C292,84 296,36 316,36"/>
+    <path d="M268,84 C292,84 296,132 316,132"/>
+  </g>
+</svg>

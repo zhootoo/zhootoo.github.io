@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 396" width="600" height="396" font-family="system-ui, 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#13877f"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="600" height="396" rx="10" fill="#f4f8fb"/>
+  <g fill="#ffffff" stroke="#92b9c8" stroke-width="1.4">
+    <rect x="15" y="18" width="235" height="58" rx="7"/>
+    <rect x="15" y="116" width="235" height="58" rx="7"/>
+    <rect x="15" y="214" width="235" height="58" rx="7"/>
+    <rect x="15" y="312" width="235" height="58" rx="7"/>
+    <rect x="350" y="18" width="235" height="58" rx="7"/>
+    <rect x="350" y="116" width="235" height="58" rx="7"/>
+    <rect x="350" y="214" width="235" height="58" rx="7"/>
+    <rect x="350" y="312" width="235" height="58" rx="7"/>
+  </g>
+  <g fill="#233044" text-anchor="middle">
+    <text x="132" y="42" font-size="12.5">① 打开文件</text>
+    <text x="132" y="62" font-size="11" fill="#4a5c70" font-family="Consolas, monospace">avformat_open_input</text>
+    <text x="132" y="140" font-size="12.5">② 解析流信息</text>
+    <text x="132" y="160" font-size="11" fill="#4a5c70" font-family="Consolas, monospace">avformat_find_stream_info</text>
+    <text x="132" y="238" font-size="12.5">③ 查找解码器</text>
+    <text x="132" y="258" font-size="11" fill="#4a5c70" font-family="Consolas, monospace">av_find_best_stream</text>
+    <text x="132" y="336" font-size="12.5">④ 拷贝参数并打开</text>
+    <text x="132" y="356" font-size="11" fill="#4a5c70" font-family="Consolas, monospace">parameters_to_context / open2</text>
+    <text x="467" y="42" font-size="12.5">⑤ 读一个压缩包</text>
+    <text x="467" y="62" font-size="11" fill="#4a5c70" font-family="Consolas, monospace">av_read_frame</text>
+    <text x="467" y="140" font-size="12.5">⑥ 送包、取帧</text>
+    <text x="467" y="160" font-size="11" fill="#4a5c70" font-family="Consolas, monospace">send_packet / receive_frame</text>
+    <text x="467" y="238" font-size="12.5">⑦ 处理画面</text>
+    <text x="467" y="258" font-size="11" fill="#4a5c70" font-family="Consolas, monospace">sws_scale / 渲染</text>
+    <text x="467" y="336" font-size="12.5">⑧ 收尾与释放</text>
+    <text x="467" y="356" font-size="11" fill="#4a5c70" font-family="Consolas, monospace">drain + free_context</text>
+  </g>
+  <g stroke="#13877f" stroke-width="1.8" marker-end="url(#ar)" fill="none">
+    <line x1="132" y1="76" x2="132" y2="111"/>
+    <line x1="132" y1="174" x2="132" y2="209"/>
+    <line x1="132" y1="272" x2="132" y2="307"/>
+    <path d="M250,341 L300,341 L300,47 L345,47"/>
+    <line x1="467" y1="76" x2="467" y2="111"/>
+    <line x1="467" y1="174" x2="467" y2="209"/>
+    <line x1="467" y1="272" x2="467" y2="307"/>
+  </g>
+</svg>
