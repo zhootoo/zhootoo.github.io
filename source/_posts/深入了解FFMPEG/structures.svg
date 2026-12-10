@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 400" width="560" height="400" font-family="system-ui, 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#13877f"/>
+    </marker>
+  </defs>
+  <rect x="10" y="8" width="264" height="384" rx="10" fill="#eef5ff"/>
+  <rect x="286" y="8" width="264" height="384" rx="10" fill="#edf8ee"/>
+  <g fill="#ffffff" stroke="#92b9c8" stroke-width="1.4">
+    <rect x="180" y="14" width="200" height="46" rx="7"/>
+    <rect x="35" y="112" width="214" height="46" rx="7"/>
+    <rect x="35" y="182" width="214" height="46" rx="7"/>
+    <rect x="35" y="252" width="214" height="46" rx="7"/>
+    <rect x="35" y="322" width="214" height="46" rx="7"/>
+    <rect x="311" y="112" width="214" height="46" rx="7"/>
+    <rect x="311" y="182" width="214" height="46" rx="7"/>
+    <rect x="311" y="252" width="214" height="46" rx="7"/>
+    <rect x="311" y="322" width="214" height="46" rx="7"/>
+  </g>
+  <g fill="#233044" font-size="13" text-anchor="middle">
+    <text x="280" y="43">AVFormatContext</text>
+  </g>
+  <g fill="#233044" font-size="12" text-anchor="middle">
+    <text x="142" y="140">AVStream 0 / 视频</text>
+    <text x="142" y="210">AVPacket</text>
+    <text x="142" y="280">AVCodecContext / H.264</text>
+    <text x="142" y="350">AVFrame / YUV</text>
+    <text x="418" y="140">AVStream 1 / 音频</text>
+    <text x="418" y="210">AVPacket</text>
+    <text x="418" y="280">AVCodecContext / AAC</text>
+    <text x="418" y="350">AVFrame / PCM</text>
+  </g>
+  <g stroke="#13877f" stroke-width="1.8" marker-end="url(#ar)" fill="none">
+    <path d="M250,60 C250,88 142,78 142,107"/>
+    <path d="M310,60 C310,88 418,78 418,107"/>
+    <line x1="142" y1="158" x2="142" y2="177"/>
+    <line x1="142" y1="228" x2="142" y2="247"/>
+    <line x1="142" y1="298" x2="142" y2="317"/>
+    <line x1="418" y1="158" x2="418" y2="177"/>
+    <line x1="418" y1="228" x2="418" y2="247"/>
+    <line x1="418" y1="298" x2="418" y2="317"/>
+  </g>
+</svg>

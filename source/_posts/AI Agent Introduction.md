@@ -16,3 +16,13 @@ tags:
 
 - 工具是Agent的四肢
 工具是Agent所能做的所有事情的集合-从预定义的工具调用到按需加载的Skills，从委托子Agent协作到主动与用户沟通响应外部事件。
+
+- ReAct (Reason + Act)
+模型会先想下一步做什么再采取行动，观察结果
+
+-五个组成部分：
+1- the model LLM COre
+2-Think Planing&Reasoning
+3-traces do far: Memory
+4-Act: Tools
+5-Obs: Environment

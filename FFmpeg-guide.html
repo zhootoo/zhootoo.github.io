@@ -1,0 +1,123 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FFmpeg 基础知识 · JCMPlayer</title><style> *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#233044;font:16px/1.8 system-ui,'Microsoft YaHei',sans-serif}aside{position:fixed;width:260px;height:100vh;overflow:auto;background:#122238;color:#fff;padding:24px}aside a{display:block;color:#cbd9eb;text-decoration:none;padding:5px 0}aside a:hover{color:#6ee7d4}main{max-width:1100px;margin-left:260px;padding:36px 5vw}header,section{background:white;border:1px solid #dce4ee;border-radius:14px;padding:26px;margin-bottom:22px}h1,h2,h3{line-height:1.4}h1{font-size:34px}h2{color:#126b71;border-bottom:1px solid #dce4ee;padding-bottom:10px}h3{color:#28496b}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{padding:10px;border:1px solid #dce4ee;text-align:left;vertical-align:top}th{background:#eaf2f7}pre{background:#14243a;color:#e4edf9;padding:18px;border-radius:9px;overflow:auto;line-height:1.55}code{font-family:Consolas,monospace}p code,td code{background:#edf2f7;padding:2px 5px;border-radius:4px} .flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;background:#f1f6fa;padding:20px;border-radius:10px}.node{border:1px solid #92b9c8;background:white;padding:12px;border-radius:8px;text-align:center}.arrow{color:#13877f;font-weight:bold}.note{border-left:4px solid #14877f;background:#edf8f6;padding:12px 16px}label{display:block;margin:8px 0}select,input,button{font:inherit;padding:5px 9px}button{cursor:pointer}a{color:#126b91} .lanes{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lane{background:#eef5ff;padding:14px;border-radius:8px;text-align:center}.lane:nth-child(2){background:#edf8ee} .lane .node{margin:8px 0} .frame{display:inline-block;padding:12px 18px;margin:4px;border-radius:6px;background:#dce9fc;font-weight:bold} .frame.b{background:#ffedd5}.frame.p{background:#ccfbeb}progress{width:100%} @media(max-width:760px){aside{position:static;width:auto;height:auto}main{margin:0;padding:12px}section,header{padding:16px}table{font-size:13px}}@media print{aside,button{display:none}main{margin:0;padding:0}section{break-inside:auto}pre{white-space:pre-wrap}}</style></head><body><aside><h2 style="color:white">FFmpeg 学习手册</h2><p>Qt / C++ · JCMPlayer</p><nav id="nav"></nav><button onclick="window.print()">打印 / 保存 PDF</button></aside><main><header><small>音视频开发 · 基础篇</small><h1>FFmpeg 基础知识</h1><p>面向 Qt/C++ 会议录制播放器开发：从媒体容器、编解码、数据结构，到音视频同步和播放器架构。</p><div class="note">学习目标：掌握媒体处理管线，而非深入编码算法。FFmpeg 提供基础媒体能力，但不是包含拥塞控制、Jitter Buffer、音频 3A 的完整 RTC 引擎。</div></header>
+<section id="s1"><h2>一、FFmpeg 是什么？</h2><p>FFmpeg 是主要使用 C 语言开发的开源音视频处理框架，支持解封装、解码、编码、封装、视频缩放、像素格式转换、音频重采样、滤镜和网络协议。</p><div class="flow"><div class="node">MP4 / RTSP / FLV</div><span class="arrow">→</span><div class="node">解封装</div><span class="arrow">→</span><div class="node">解码</div><span class="arrow">→</span><div class="node">原始音视频</div><span class="arrow">→</span><div class="node">播放 / 滤镜 / 编码封装</div></div><p>MP4 是容器格式，H.264、H.265、AAC 是编码格式。容器可包含多条媒体流、时间戳、索引和元数据。</p></section>
+<section id="s2"><h2>二、七大核心库</h2><table><tr><th>库</th><th>职责</th><th>播放器优先级</th></tr><tr><td>libavformat</td><td>封装、解封装、媒体读写</td><td>★★★★★</td></tr><tr><td>libavcodec</td><td>编码、解码</td><td>★★★★★</td></tr><tr><td>libavutil</td><td>内存、时间基、AVFrame、日志</td><td>★★★★★</td></tr><tr><td>libswscale</td><td>视频缩放、像素格式转换</td><td>★★★★</td></tr><tr><td>libswresample</td><td>音频重采样、格式和声道转换</td><td>★★★★</td></tr><tr><td>libavfilter</td><td>滤镜、水印、裁剪、混音</td><td>★★★</td></tr><tr><td>libavdevice</td><td>摄像头、麦克风等设备采集</td><td>★★</td></tr></table><h3>2.1 libavformat</h3><div class="flow"><div class="node">meeting.mp4</div>→<div class="node">Demuxer</div>→<div class="node">视频 AVPacket (H.264)<br>音频 AVPacket (AAC)</div></div><p>解封装只分离压缩数据，并不解码。</p><table><tr><th>API</th><th>用途</th></tr><tr><td>avformat_open_input</td><td>打开文件或网络流</td></tr><tr><td>avformat_find_stream_info</td><td>获取流信息</td></tr><tr><td>av_find_best_stream</td><td>查找合适的流</td></tr><tr><td>av_read_frame</td><td>读取压缩包</td></tr><tr><td>av_seek_frame</td><td>跳转时间位置附近</td></tr><tr><td>avformat_close_input</td><td>关闭输入</td></tr></table><h3>2.2 libavcodec</h3><div class="flow"><div class="node">AVPacket<br>H.264 / AAC</div>→<div class="node">Decoder</div>→<div class="node">AVFrame<br>YUV / PCM</div></div><p>编码方向相反。支持 H.264、H.265、VP8/9、AV1、AAC、MP3、Opus、FLAC 等。</p><pre>avcodec_find_decoder();
+avcodec_find_encoder();
+avcodec_alloc_context3();
+avcodec_parameters_to_context();
+avcodec_open2();
+avcodec_send_packet();     // 解码输入
+avcodec_receive_frame();   // 解码输出
+avcodec_send_frame();      // 编码输入
+avcodec_receive_packet();  // 编码输出
+avcodec_free_context();</pre><h3>2.3 libswscale</h3><p>头文件 libswscale/swscale.h；用于 YUV→RGB、分辨率缩放、色彩空间相关转换。</p><pre>sws_getContext();
+sws_scale();
+sws_freeContext();</pre><div class="lanes"><div class="lane"><b>CPU 方案</b><div class="node">YUV AVFrame</div>↓<div class="node">sws_scale → RGB</div>↓<div class="node">QImage → Qt 显示</div></div><div class="lane"><b>GPU 方案</b><div class="node">YUV AVFrame</div>↓<div class="node">Y/U/V 纹理上传</div>↓<div class="node">Fragment Shader → OpenGL</div></div></div><p>先实现 CPU 方案，再与 OpenGL 方案对比 CPU 占用、渲染耗时、帧率。GPU 转换仍有纹理上传开销。</p><h3>2.4 libswresample</h3><div class="flow"><div class="node">AAC 解码<br>44100 Hz / FLTP / Stereo</div>→<div class="node">libswresample</div>→<div class="node">48000 Hz / S16 / Stereo<br>QAudioSink</div></div><pre>swr_alloc_set_opts2();
+swr_init();
+swr_convert();
+swr_free();</pre><h3>2.5 其他库</h3><p>libavutil 提供通用基础能力；libavfilter 用于水印、倍速、混音等；libavdevice 用于设备采集。第一版播放器暂不必深入后两者。</p></section>
+<section id="s3"><h2>三、六个核心数据结构</h2><table><tr><th>结构</th><th>含义</th></tr><tr><td>AVFormatContext</td><td>整个容器的上下文</td></tr><tr><td>AVStream</td><td>一条媒体流</td></tr><tr><td>AVCodec</td><td>编解码器描述与能力</td></tr><tr><td>AVCodecContext</td><td>独立运行的编解码器实例</td></tr><tr><td>AVPacket</td><td>通常是压缩数据</td></tr><tr><td>AVFrame</td><td>原始图像或音频采样</td></tr></table><div class="flow"><div class="node">AVFormatContext</div></div><div class="lanes"><div class="lane"><div class="node">AVStream 0 / Video</div>↓<div class="node">AVPacket</div>↓<div class="node">AVCodecContext / H.264</div>↓<div class="node">AVFrame / YUV</div></div><div class="lane"><div class="node">AVStream 1 / Audio</div>↓<div class="node">AVPacket</div>↓<div class="node">AVCodecContext / AAC</div>↓<div class="node">AVFrame / PCM</div></div></div><p>这是逻辑关系，而非 C 结构体的实际包含关系。一个 AVCodec 描述可以被多个独立 AVCodecContext 使用。</p><pre>formatContext-&gt;nb_streams; // 流数量
+formatContext-&gt;streams;    // 流数组
+formatContext-&gt;duration;   // 容器时长（AV_TIME_BASE 单位）
+formatContext-&gt;bit_rate;
+formatContext-&gt;iformat;
+
+stream-&gt;index;
+stream-&gt;codecpar; // codec_type, codec_id, width, height, sample_rate
+stream-&gt;time_base;
+stream-&gt;avg_frame_rate;
+stream-&gt;duration;
+
+packet-&gt;data;
+packet-&gt;size;
+packet-&gt;stream_index;
+packet-&gt;pts;
+packet-&gt;dts;
+packet-&gt;duration;
+packet-&gt;flags;
+
+frame-&gt;data;
+frame-&gt;linesize;
+frame-&gt;width;
+frame-&gt;height;
+frame-&gt;format;
+frame-&gt;pts;
+frame-&gt;nb_samples;</pre><h3>YUV420P 内存布局</h3><svg viewBox="0 0 600 150" style="width:100%;max-width:600px"><rect x="10" y="10" width="240" height="120" fill="#777" rx="4"/><rect x="270" y="10" width="120" height="60" fill="#397cc4" rx="4"/><rect x="410" y="10" width="120" height="60" fill="#d66b70" rx="4"/><g fill="white" text-anchor="middle" font-size="15"><text x="130" y="62">Y / data[0]</text><text x="130" y="83">1920 × 1080</text><text x="330" y="35">U / data[1]</text><text x="330" y="54">960 × 540</text><text x="470" y="35">V / data[2]</text><text x="470" y="54">960 × 540</text></g></svg><p>8 bit YUV420P 的 U、V 宽高各为 Y 的一半（偶数尺寸）。linesize 可能因对齐而不同于宽度；上传纹理时必须考虑步长。</p><h3>交互计算器：原始图像数据量</h3><label>分辨率 <select id="res"><option>1280x720</option><option selected>1920x1080</option><option>3840x2160</option></select> 帧率 <select id="fps"><option>25</option><option selected>30</option><option>60</option></select></label><div id="sizeout" class="note"></div><p>按紧密排列计算，不含对齐和额外缓冲开销。</p></section>
+<section id="s4"><h2>四、完整视频解码流程</h2><div class="flow"><div class="node">打开文件</div>→<div class="node">解析流信息</div>→<div class="node">查找解码器</div>→<div class="node">创建上下文、拷贝参数、打开解码器</div>→<div class="node">读取 Packet</div>→<div class="node">Send / Receive</div>→<div class="node">处理 Frame</div>→<div class="node">EOF Drain / 释放</div></div><h3>4.1 C++ 示例（现代 API）</h3><pre id="sample">extern "C" {
+#include &lt;libavformat/avformat.h&gt;
+#include &lt;libavcodec/avcodec.h&gt;
+#include &lt;libavutil/avutil.h&gt;
+}
+#include &lt;iostream&gt;
+#include &lt;cerrno&gt;
+
+int main() {
+    AVFormatContext* fmt = nullptr;
+    AVCodecContext* ctx = nullptr;
+    AVPacket* pkt = nullptr;
+    AVFrame* frame = nullptr;
+    const AVCodec* codec = nullptr;
+    int index = -1, ret = 0;
+
+    ret = avformat_open_input(&amp;fmt, "meeting.mp4", nullptr, nullptr);
+    if (ret &lt; 0) goto cleanup;
+    ret = avformat_find_stream_info(fmt, nullptr);
+    if (ret &lt; 0) goto cleanup;
+    index = av_find_best_stream(fmt, AVMEDIA_TYPE_VIDEO,
+                               -1, -1, &amp;codec, 0);
+    if (index &lt; 0) { ret = index; goto cleanup; }
+    ctx = avcodec_alloc_context3(codec);
+    if (!ctx) { ret = AVERROR(ENOMEM); goto cleanup; }
+    ret = avcodec_parameters_to_context(ctx, fmt-&gt;streams[index]-&gt;codecpar);
+    if (ret &lt; 0) goto cleanup;
+    ctx-&gt;pkt_timebase = fmt-&gt;streams[index]-&gt;time_base;
+    ret = avcodec_open2(ctx, codec, nullptr);
+    if (ret &lt; 0) goto cleanup;
+    pkt = av_packet_alloc();
+    frame = av_frame_alloc();
+    if (!pkt || !frame) { ret = AVERROR(ENOMEM); goto cleanup; }
+    {
+        auto receive = [&amp;]() -&gt; int {
+            int r;
+            while ((r = avcodec_receive_frame(ctx, frame)) &gt;= 0) {
+                std::cout &lt;&lt; frame-&gt;width &lt;&lt; " x " &lt;&lt; frame-&gt;height
+                          &lt;&lt; ", PTS: " &lt;&lt; frame-&gt;pts &lt;&lt; '\n';
+                // TODO: render or retain a reference for a queue
+                av_frame_unref(frame);
+            }
+            return r;
+        };
+        while ((ret = av_read_frame(fmt, pkt)) &gt;= 0) {
+            if (pkt-&gt;stream_index == index) {
+                ret = avcodec_send_packet(ctx, pkt);
+                if (ret &lt; 0) goto cleanup;
+                ret = receive();
+                if (ret != AVERROR(EAGAIN) &amp;&amp; ret != AVERROR_EOF)
+                    goto cleanup;
+            }
+            av_packet_unref(pkt);
+        }
+        if (ret != AVERROR_EOF) goto cleanup;
+        // Drain delayed frames at end of input
+        ret = avcodec_send_packet(ctx, nullptr);
+        if (ret &gt;= 0) ret = receive();
+        if (ret == AVERROR_EOF) ret = 0;
+    }
+cleanup:
+    av_packet_free(&amp;pkt);
+    av_frame_free(&amp;frame);
+    avcodec_free_context(&amp;ctx);
+    avformat_close_input(&amp;fmt);
+    return ret &lt; 0 ? 1 : 0;
+}</pre><button onclick="copyCode(this)">复制代码</button><p class="note">教学示例：同步解码、不含播放时序、多线程或完整错误恢复，未在本地 FFmpeg 环境编译验证。Send/Receive 不保证一包对应一帧；EAGAIN 表示需要先处理另一侧，正式实现应正确重试未被接受的输入。跨线程保留帧时使用 av_frame_ref/clone 或 move_ref，推荐 RAII。</p><h3>4.2 旧 API 与现代 API</h3><table><tr><th>旧 API</th><th>现代方式</th></tr><tr><td>av_register_all / avcodec_register_all</td><td>不再需要手动注册</td></tr><tr><td>avcodec_decode_video2 / avcodec_decode_audio4</td><td>avcodec_send_packet + avcodec_receive_frame</td></tr><tr><td>av_free_packet</td><td>av_packet_unref</td></tr><tr><td>AVStream::codec</td><td>AVStream::codecpar</td></tr><tr><td>avcodec_close</td><td>通常使用 avcodec_free_context</td></tr></table><p>JCMPlayer 中 av_register_all 未声明，是旧 API 已被移除所致。</p></section>
+<section id="s5"><h2>五、重要音视频概念</h2><h3>5.1 PTS 与 DTS</h3><p>PTS（Presentation Timestamp）表示呈现时间；DTS（Decoding Timestamp）表示解码时间。B 帧可能依赖后面的参考图像，因此解码顺序与显示顺序可能不同。</p><button onclick="drawOrder(false)">显示顺序 PTS</button> <button onclick="drawOrder(true)">解码顺序 DTS</button><div id="order" class="flow"></div><p id="ordertext"></p><h3>5.2 Time Base 时间基</h3><p>实际时间（秒）= 时间戳 × num / den。AVRational 是有理数，避免直接用浮点保存时间戳。</p><label>Time Base <select id="tb"><option>1/90000</option><option>1/48000</option><option>1/1000</option><option>1/30</option></select> PTS <input type="number" id="pts" value="180000"></label><div class="note" id="timeout"></div><pre>AVRational timeBase = stream-&gt;time_base;
+// 假设 frame PTS 使用此时间基且不是 AV_NOPTS_VALUE
+ double seconds = frame-&gt;pts * av_q2d(timeBase);
+ int64_t newPts = av_rescale_q(oldPts, oldTimeBase, newTimeBase);</pre><h3>5.3 GOP 与 Seek</h3><div class="flow" id="gop"></div><table><tr><th>类型</th><th>特点</th></tr><tr><td>I 帧</td><td>帧内编码，自身解码不依赖其他图像</td></tr><tr><td>P 帧</td><td>利用已解码参考图像预测</td></tr><tr><td>B 帧</td><td>可利用多方向参考图像预测</td></tr></table><p>GOP 是一组具有参考关系的图像。并非所有 I 帧都能作为完全独立的随机访问点。精确 Seek 通常需要定位目标之前合适的关键帧、清空队列、调用 avcodec_flush_buffers 清理解码器状态，从该位置向后解码，丢弃目标时间之前的画面并重置播放时钟。</p></section>
+<section id="s6"><h2>六、FFmpeg 与 x264 的关系</h2><table><tr><th>名称</th><th>本质</th></tr><tr><td>H.264 / H.265</td><td>视频编码标准</td></tr><tr><td>x264 / x265</td><td>相应软件编码器实现</td></tr><tr><td>FFmpeg</td><td>通用音视频处理框架</td></tr><tr><td>MP4</td><td>容器格式</td></tr></table><div class="flow"><div class="node">Qt / JCMPlayer</div>→<div class="node">libavcodec</div>→<div class="node">原生 H.264 解码器<br>或外部 libx264 编码器</div></div><p>仅播放 MP4 通常不需要额外引入 x264；录制、转码时可以使用启用了 libx264 的 FFmpeg 构建。</p><pre>const AVCodec* encoder = avcodec_find_encoder_by_name("libx264");</pre></section>
+<section id="s7"><h2>七、完整播放器架构</h2><div class="flow"><div class="node">Qt UI / PlayerController<br>Play / Pause / Seek / Stop</div>↓<div class="node">Demux Thread<br>av_read_frame</div></div><div class="lanes"><div class="lane"><b>视频链路</b><div class="node">Video Packet Queue</div>↓<div class="node">Video Decode Thread</div>↓<div class="node">Video Frame Queue</div>↓<div class="node">Video Scheduler / PTS</div>↓<div class="node">OpenGL Renderer</div></div><div class="lane"><b>音频链路</b><div class="node">Audio Packet Queue</div>↓<div class="node">Audio Decode Thread</div>↓<div class="node">Audio Frame Queue</div>↓<div class="node">Audio Resampler</div>↓<div class="node">QAudioSink</div></div></div><div class="flow"><div class="node">Audio Clock → Master Clock → Video Scheduler</div></div><table><tr><th>技术点</th><th>需要解决的问题</th></tr><tr><td>多线程解封装与解码</td><td>避免读取、解码、渲染相互阻塞</td></tr><tr><td>生产者消费者队列</td><td>有界缓冲、线程安全、背压、阻塞唤醒</td></tr><tr><td>音视频同步</td><td>Audio Clock、Video Clock、PTS；考虑音频设备缓冲延迟</td></tr><tr><td>内存管理</td><td>引用计数、减少拷贝、缓冲复用</td></tr><tr><td>OpenGL 渲染</td><td>YUV 纹理、Shader、GPU 加速</td></tr><tr><td>精确 Seek</td><td>关键帧定位、清空队列、刷新解码器</td></tr><tr><td>播放状态机</td><td>Play/Pause/Seek/Stop 并发控制</td></tr><tr><td>硬件解码</td><td>D3D11VA、DXVA2、VAAPI 等</td></tr><tr><td>性能优化</td><td>CPU 占用、渲染耗时、丢帧率</td></tr></table><p>以上为建议架构，不代表 JCMPlayer 已实现这些模块。</p></section>
+<section id="s8"><h2>八、JCMPlayer 学习路线</h2><progress id="progress" value="0" max="1"></progress><p id="count"></p><div id="tasks"></div><button onclick="resetTasks()">重置学习进度</button><p>进度尽可能保存在当前浏览器本地；部分浏览器对 file:// 页面禁用本地存储。</p></section>
+<section id="s9"><h2>九、学习资料与下一步</h2><p>以下外部资料需联网访问，建议选择与你本地 FFmpeg 版本匹配的文档。</p><ul><li><a href="https://ffmpeg.org/doxygen/trunk/">官方 API 文档</a></li><li><a href="https://github.com/FFmpeg/FFmpeg/tree/master/doc/examples">官方代码示例</a></li><li><a href="https://github.com/FFmpeg/FFmpeg/blob/master/fftools/ffplay.c">ffplay.c 源码</a></li><li><a href="https://ffmpeg.org/documentation.html">官方文档</a></li></ul><div class="note">下一步：在 JCAVCodecHandler 中打开 MP4，打印编码格式、分辨率、帧率、时长、采样率、声道数，以及 Packet 的 PTS、DTS 和 size，再进入 libavcodec 解码学习。</div></section></main><script>
+const $=id=>document.getElementById(id);document.querySelectorAll('section').forEach(s=>{let a=document.createElement('a');a.href='#'+s.id;a.textContent=s.querySelector('h2').textContent;$('nav').append(a)});
+function calc(){let [w,h]=$('res').value.split('x').map(Number),f=+$('fps').value;let y=w*h*1.5/1e6,r=w*h*3/1e6;$('sizeout').textContent=`YUV420P：${y.toFixed(2)} MB/帧，${(y*f).toFixed(2)} MB/s；RGB24：${r.toFixed(2)} MB/帧，${(r*f).toFixed(2)} MB/s。`;}function time(){let d=+$('tb').value.split('/')[1],p=+$('pts').value;$('timeout').textContent=`${(p/d).toFixed(3)} 秒 = ${(p/d*1000).toFixed(2)} ms`;}['res','fps'].forEach(i=>$(i).onchange=calc);$('tb').onchange=time;$('pts').oninput=time;calc();time();function frames(id,arr){$(id).replaceChildren(...arr.map(v=>{let e=document.createElement('span');e.className='frame '+v[0].toLowerCase();e.textContent=v;return e}))}function drawOrder(d){frames('order',d?['I0','P3','B1','B2']:['I0','B1','B2','P3']);$('ordertext').textContent=d?'先解码 I0、P3，再解码依赖它们的 B1、B2（示意）。':'按 PTS 顺序呈现 I0、B1、B2、P3。'}drawOrder(false);frames('gop',['I','B','B','P','B','B','P','B','I']);
+const stages=[['第一阶段：基础','封装格式与编码格式','七大核心库','六个核心数据结构','PTS、DTS、Time Base'],['第二阶段：视频解码','打开 MP4 并获取媒体信息','提取视频 AVPacket','解码 YUV AVFrame','保存 YUV 验证'],['第三阶段：视频渲染','swscale 转 RGB','QImage 显示','OpenGL YUV420P 渲染','宽高比、linesize、纹理复用'],['第四阶段：音频播放','AAC 解码','swresample PCM 转换','QAudioSink 播放'],['第五阶段：核心架构','多线程解封装及解码','PacketQueue / FrameQueue','音视频同步','播放暂停停止与精确 Seek','播放器状态机'],['第六阶段：性能优化','RAII 封装','引用计数与拷贝','CPU/GPU 性能对比','硬件解码','FPS、丢帧率、CPU 指标']];let checks=[];stages.forEach((s,i)=>{let h=document.createElement('h3');h.textContent=s[0];$('tasks').append(h);s.slice(1).forEach((v,j)=>{let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';let k=`ffmpeg-guide-${i}-${j}`;try{c.checked=localStorage.getItem(k)==='1'}catch(e){}c.onchange=()=>{try{localStorage.setItem(k,c.checked?'1':'0')}catch(e){}update()};l.append(c,' '+v);$('tasks').append(l);checks.push(c)})});function update(){let n=checks.filter(c=>c.checked).length;$('progress').value=n/checks.length;$('count').textContent=`已完成 ${n} / ${checks.length}`;}function resetTasks(){checks.forEach(c=>{c.checked=false;c.onchange()})}update();async function copyCode(b){try{await navigator.clipboard.writeText($('sample').textContent);b.textContent='已复制'}catch(e){let r=document.createRange();r.selectNodeContents($('sample'));let s=window.getSelection();s.removeAllRanges();s.addRange(r);b.textContent='已选中，请按 Ctrl+C'}}
+</script></body></html>

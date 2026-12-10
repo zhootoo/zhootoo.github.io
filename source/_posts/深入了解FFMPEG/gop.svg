@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 124" width="560" height="124" font-family="system-ui, 'Microsoft YaHei', sans-serif">
+  <rect x="0" y="0" width="560" height="124" rx="10" fill="#f4f8fb"/>
+  <g stroke="#b9c9d8" stroke-width="1">
+    <rect x="14" y="22" width="52" height="46" rx="6" fill="#dce9fc"/>
+    <rect x="74" y="22" width="52" height="46" rx="6" fill="#ffe6cc"/>
+    <rect x="134" y="22" width="52" height="46" rx="6" fill="#ffe6cc"/>
+    <rect x="194" y="22" width="52" height="46" rx="6" fill="#ccfbeb"/>
+    <rect x="254" y="22" width="52" height="46" rx="6" fill="#ffe6cc"/>
+    <rect x="314" y="22" width="52" height="46" rx="6" fill="#ffe6cc"/>
+    <rect x="374" y="22" width="52" height="46" rx="6" fill="#ccfbeb"/>
+    <rect x="434" y="22" width="52" height="46" rx="6" fill="#ffe6cc"/>
+    <rect x="494" y="22" width="52" height="46" rx="6" fill="#dce9fc"/>
+  </g>
+  <g fill="#233044" font-size="17" font-weight="bold" text-anchor="middle">
+    <text x="40" y="52">I</text>
+    <text x="100" y="52">B</text>
+    <text x="160" y="52">B</text>
+    <text x="220" y="52">P</text>
+    <text x="280" y="52">B</text>
+    <text x="340" y="52">B</text>
+    <text x="400" y="52">P</text>
+    <text x="460" y="52">B</text>
+    <text x="520" y="52">I</text>
+  </g>
+  <text x="14" y="100" font-size="11" fill="#4a5c70">一个 GOP：从 I 帧开始，到下一个能独立解码的 I 帧之前结束</text>
+</svg>
