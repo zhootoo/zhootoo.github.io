@@ -26,7 +26,7 @@
 <meta property="og:image" content="https://zhootoo.github.io/2026/11/10/%E6%B7%B1%E5%85%A5%E4%BA%86%E8%A7%A3FFMPEG/gop.svg">
 <meta property="og:image" content="https://zhootoo.github.io/2026/11/10/%E6%B7%B1%E5%85%A5%E4%BA%86%E8%A7%A3FFMPEG/arch.svg">
 <meta property="article:published_time" content="2026-11-10T06:06:44.000Z">
-<meta property="article:modified_time" content="2026-12-10T09:13:06.676Z">
+<meta property="article:modified_time" content="2026-12-10T11:01:54.904Z">
 <meta property="article:author" content="zhootoo">
 <meta property="article:tag" content="FFmpeg">
 <meta property="article:tag" content="播放器">
@@ -37,7 +37,7 @@
 
 <link rel="icon" href="/images/favicon.png" type="image/png">
 
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"深入了解FFMPEG","name":"深入了解FFMPEG | zhootoo","description":"最近在复盘之前做过的那个基于 Qt 的播放器项目，绕不开 FFmpeg。当时最难受的不是 API 怎么调，而是这些名词到底谁管谁：容器、编码、解码器、时间戳、像素格式，每个词都认识，串起来就乱。项目做完之后再回头看，很多当初靠试错摸出来的东西，现在才想明白为什么。 这篇算是复盘时顺手做的一次梳理，尽量按”数据从文件到屏幕”的顺序走一遍，把概念和代码放在一起看...","url":"https://zhootoo.github.io/2026/11/10/%E6%B7%B1%E5%85%A5%E4%BA%86%E8%A7%A3FFMPEG/","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"zhootoo","url":"https://zhootoo.github.io/"},"mainEntityOfPage":"https://zhootoo.github.io/2026/11/10/%E6%B7%B1%E5%85%A5%E4%BA%86%E8%A7%A3FFMPEG/","datePublished":"2026-11-10T06:06:44.000Z","dateModified":"2026-12-10T09:13:06.676Z","author":{"@type":"Person","name":"zhootoo"},"publisher":{"@type":"Organization","name":"zhootoo"},"keywords":"FFmpeg, 音视频, 播放器"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"深入了解FFMPEG","name":"深入了解FFMPEG | zhootoo","description":"最近在复盘之前做过的那个基于 Qt 的播放器项目，绕不开 FFmpeg。当时最难受的不是 API 怎么调，而是这些名词到底谁管谁：容器、编码、解码器、时间戳、像素格式，每个词都认识，串起来就乱。项目做完之后再回头看，很多当初靠试错摸出来的东西，现在才想明白为什么。 这篇算是复盘时顺手做的一次梳理，尽量按”数据从文件到屏幕”的顺序走一遍，把概念和代码放在一起看...","url":"https://zhootoo.github.io/2026/11/10/%E6%B7%B1%E5%85%A5%E4%BA%86%E8%A7%A3FFMPEG/","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"zhootoo","url":"https://zhootoo.github.io/"},"mainEntityOfPage":"https://zhootoo.github.io/2026/11/10/%E6%B7%B1%E5%85%A5%E4%BA%86%E8%A7%A3FFMPEG/","datePublished":"2026-11-10T06:06:44.000Z","dateModified":"2026-12-10T11:01:54.904Z","author":{"@type":"Person","name":"zhootoo"},"publisher":{"@type":"Organization","name":"zhootoo"},"keywords":"FFmpeg, 音视频, 播放器"}</script>
 
 <script>
   (function () {
@@ -479,11 +479,11 @@
   
   <header class="article-header">
     
-      <a class="label-pill" href="/categories/%E9%9F%B3%E8%A7%86%E9%A2%91/">
+      <a class="label-pill" href="/categories/FFmpeg/">
         
 <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-folder flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="/icons.svg#flatpaper-icon-lucide-folder"></use></svg>
 
-        音视频
+        FFmpeg
       </a>
     
     <h1>深入了解FFMPEG</h1>
@@ -990,6 +990,39 @@
 
 </button>
 
+
+  <section class="related-paper">
+    <header class="related-paper__head">
+      <h2>
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="/icons.svg#flatpaper-icon-lucide-link"></use></svg>
+相关文章</h2>
+      <a class="related-paper__more" href="/archives/">
+        <span>查看更多</span>
+        
+<svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="/icons.svg#flatpaper-icon-lucide-arrow-right"></use></svg>
+
+      </a>
+    </header>
+    <div class="related-paper__grid">
+      
+        <a class="related-card" href="/2026/12/10/FFmpeg-%E6%A0%B8%E5%BF%83%E7%BB%93%E6%9E%84%E4%BD%93/">
+          <span class="related-card__thumb">
+            
+<div class="paper-thumb paper-thumb-0 paper-thumb--cover">
+  
+    <img class="paper-thumb__img" src="/2026/12/10/FFmpeg-%E6%A0%B8%E5%BF%83%E7%BB%93%E6%9E%84%E4%BD%93/overview.svg" alt="FFmpeg 核心结构体" loading="lazy" referrerpolicy="no-referrer">
+  
+</div>
+
+          </span>
+          <span class="related-card__body">
+            <strong class="related-card__title">FFmpeg 核心结构体</strong>
+            <em class="related-card__date">2026-12-10</em>
+          </span>
+        </a>
+      
+    </div>
+  </section>
 
 
       
