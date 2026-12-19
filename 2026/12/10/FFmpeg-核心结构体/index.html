@@ -7,12 +7,12 @@
 <meta name="theme-color" content="#f7f3e9" data-flatpaper-theme-color>
 
 <title>FFmpeg 核心结构体 | zhootoo</title>
-<meta name="description" content="之前写过一篇《深入了解FFMPEG》，那篇是按库和概念铺开的。这篇换个切口，只盯结构体。 原因挺实际。真上手写播放器的时候，卡住人的往往不是“什么是解封装”这种问题，而是：这十几个结构体里，哪个该我 new，哪个不该我 free；frame 一 unref 画面怎么就花了；PTS 算出来明明是对的，时间轴却差了半秒。这些都不是看概念能解决的，得知道每个结构体...">
+<meta name="description" content="之前写过一篇《深入了解FFMPEG》，那篇是按库和概念铺开的。这篇换个视角，谈谈FFMPEG中的结构体。 真上手写播放器的时候，卡住人的往往不是“什么是解封装”这种问题，而是：这十几个结构体里面，哪个结构体的生命周期是需要我们管理的，哪些是不需要我们管理的。frame 调用 unref 画面怎么就花了。PTS 算出来明明是对的，时间轴却差了半秒。这些都不是看...">
 <meta property="og:type" content="article">
 <meta property="og:title" content="FFmpeg 核心结构体 | zhootoo">
 <meta property="og:url" content="https://zhootoo.github.io/2026/12/10/FFmpeg-%E6%A0%B8%E5%BF%83%E7%BB%93%E6%9E%84%E4%BD%93/">
 <meta property="og:site_name" content="zhootoo">
-<meta property="og:description" content="之前写过一篇《深入了解FFMPEG》，那篇是按库和概念铺开的。这篇换个切口，只盯结构体。 原因挺实际。真上手写播放器的时候，卡住人的往往不是“什么是解封装”这种问题，而是：这十几个结构体里，哪个该我 new，哪个不该我 free；frame 一 unref 画面怎么就花了；PTS 算出来明明是对的，时间轴却差了半秒。这些都不是看概念能解决的，得知道每个结构体...">
+<meta property="og:description" content="之前写过一篇《深入了解FFMPEG》，那篇是按库和概念铺开的。这篇换个视角，谈谈FFMPEG中的结构体。 真上手写播放器的时候，卡住人的往往不是“什么是解封装”这种问题，而是：这十几个结构体里面，哪个结构体的生命周期是需要我们管理的，哪些是不需要我们管理的。frame 调用 unref 画面怎么就花了。PTS 算出来明明是对的，时间轴却差了半秒。这些都不是看...">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://zhootoo.github.io/2026/12/10/FFmpeg-%E6%A0%B8%E5%BF%83%E7%BB%93%E6%9E%84%E4%BD%93/overview.svg">
 <meta property="og:image" content="https://zhootoo.github.io/2026/12/10/FFmpeg-%E6%A0%B8%E5%BF%83%E7%BB%93%E6%9E%84%E4%BD%93/stream-tree.svg">
@@ -28,7 +28,7 @@
 <meta property="og:image" content="https://zhootoo.github.io/2026/12/10/FFmpeg-%E6%A0%B8%E5%BF%83%E7%BB%93%E6%9E%84%E4%BD%93/decode-calls.svg">
 <meta property="og:image" content="https://zhootoo.github.io/2026/12/10/FFmpeg-%E6%A0%B8%E5%BF%83%E7%BB%93%E6%9E%84%E4%BD%93/player-arch.svg">
 <meta property="article:published_time" content="2026-12-10T11:04:27.000Z">
-<meta property="article:modified_time" content="2026-12-10T13:10:06.311Z">
+<meta property="article:modified_time" content="2026-12-19T05:32:52.964Z">
 <meta property="article:author" content="zhootoo">
 <meta property="article:tag" content="C++">
 <meta property="article:tag" content="FFmpeg">
@@ -40,7 +40,7 @@
 
 <link rel="icon" href="/images/favicon.png" type="image/png">
 
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"FFmpeg 核心结构体","name":"FFmpeg 核心结构体 | zhootoo","description":"之前写过一篇《深入了解FFMPEG》，那篇是按库和概念铺开的。这篇换个切口，只盯结构体。 原因挺实际。真上手写播放器的时候，卡住人的往往不是“什么是解封装”这种问题，而是：这十几个结构体里，哪个该我 new，哪个不该我 free；frame 一 unref 画面怎么就花了；PTS 算出来明明是对的，时间轴却差了半秒。这些都不是看概念能解决的，得知道每个结构体...","url":"https://zhootoo.github.io/2026/12/10/FFmpeg-%E6%A0%B8%E5%BF%83%E7%BB%93%E6%9E%84%E4%BD%93/","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"zhootoo","url":"https://zhootoo.github.io/"},"mainEntityOfPage":"https://zhootoo.github.io/2026/12/10/FFmpeg-%E6%A0%B8%E5%BF%83%E7%BB%93%E6%9E%84%E4%BD%93/","datePublished":"2026-12-10T11:04:27.000Z","dateModified":"2026-12-10T13:10:06.311Z","author":{"@type":"Person","name":"zhootoo"},"publisher":{"@type":"Organization","name":"zhootoo"},"keywords":"C++, FFmpeg, 音视频, 播放器"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"FFmpeg 核心结构体","name":"FFmpeg 核心结构体 | zhootoo","description":"之前写过一篇《深入了解FFMPEG》，那篇是按库和概念铺开的。这篇换个视角，谈谈FFMPEG中的结构体。 真上手写播放器的时候，卡住人的往往不是“什么是解封装”这种问题，而是：这十几个结构体里面，哪个结构体的生命周期是需要我们管理的，哪些是不需要我们管理的。frame 调用 unref 画面怎么就花了。PTS 算出来明明是对的，时间轴却差了半秒。这些都不是看...","url":"https://zhootoo.github.io/2026/12/10/FFmpeg-%E6%A0%B8%E5%BF%83%E7%BB%93%E6%9E%84%E4%BD%93/","inLanguage":"zh-CN","isPartOf":{"@type":"WebSite","name":"zhootoo","url":"https://zhootoo.github.io/"},"mainEntityOfPage":"https://zhootoo.github.io/2026/12/10/FFmpeg-%E6%A0%B8%E5%BF%83%E7%BB%93%E6%9E%84%E4%BD%93/","datePublished":"2026-12-10T11:04:27.000Z","dateModified":"2026-12-19T05:32:52.964Z","author":{"@type":"Person","name":"zhootoo"},"publisher":{"@type":"Organization","name":"zhootoo"},"keywords":"C++, FFmpeg, 音视频, 播放器"}</script>
 
 <script>
   (function () {
@@ -509,9 +509,9 @@
 
 
   <div class="article-content">
-    <p>之前写过一篇《深入了解FFMPEG》，那篇是按库和概念铺开的。这篇换个切口，只盯结构体。</p>
-<p>原因挺实际。真上手写播放器的时候，卡住人的往往不是“什么是解封装”这种问题，而是：这十几个结构体里，哪个该我 new，哪个不该我 free；frame 一 unref 画面怎么就花了；PTS 算出来明明是对的，时间轴却差了半秒。这些都不是看概念能解决的，得知道每个结构体在整条链路里坐哪个位置。</p>
-<p>所以下面按数据从文件到屏幕的顺序走一遍，每个结构体大概说四件事：管什么、哪些字段值得看、代码怎么写、哪里容易踩坑。不追求字段列全，只挑真会用到的。</p>
+    <p>之前写过一篇《深入了解FFMPEG》，那篇是按库和概念铺开的。这篇换个视角，谈谈FFMPEG中的结构体。</p>
+<p>真上手写播放器的时候，卡住人的往往不是“什么是解封装”这种问题，而是：这十几个结构体里面，哪个结构体的生命周期是需要我们管理的，哪些是不需要我们管理的。frame 调用 unref 画面怎么就花了。PTS 算出来明明是对的，时间轴却差了半秒。这些都不是看概念能解决的，得知道每个结构体在整条链路里坐哪个位置。</p>
+<p>所以下面按数据从文件到屏幕的顺序走一遍，每个结构体四件事：管什么、哪些字段值得看、代码怎么写、哪里容易踩坑。不追求字段列全，只挑真是的业务场景中会用到的。</p>
 <h2 id="先看全景"><a href="#先看全景" class="headerlink" title="先看全景"></a>先看全景</h2><table>
 <thead>
 <tr>
@@ -1232,9 +1232,9 @@
       </span>
     
     
-      <a class="article-action article-action--next" href="/2026/11/28/%E4%BA%86%E8%A7%A3Agent/">
+      <a class="article-action article-action--next" href="/2026/11/10/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F%E4%B9%8B%E7%8A%B6%E6%80%81%E6%A8%A1%E5%BC%8F/">
         <span class="action-label">下一篇</span>
-        <span class="action-title">1-什么是Agent</span>
+        <span class="action-title">设计模式之状态模式</span>
         
 <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right flatpaper-icon flatpaper-icon--lucide" aria-hidden="true"><use href="/icons.svg#flatpaper-icon-lucide-arrow-right"></use></svg>
 
